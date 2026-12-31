@@ -69,6 +69,19 @@ The sample produces **3 High, 1 Moderate, and 1 Low** findings.
 | Moderate | B2 | 04/05/2026 has two possible day/month interpretations. |
 | Low | C2 | The name has a leading space. |
 
+## Preview a report in Jupyter
+
+Put `report` on the last line of a cell to see the first 20 findings in scan order, with the total count and the same priority colors as the review workbook.
+
+```python
+from unique_sheetreview import scan
+
+report = scan("examples/orders.csv", required=["OrderID"], unique=["OrderID"])
+report
+```
+
+Use `print(report)` for the full text or `report.findings` for every finding. The preview limit only affects the table.
+
 ## Checks
 
 | Priority | What the scanner checks |

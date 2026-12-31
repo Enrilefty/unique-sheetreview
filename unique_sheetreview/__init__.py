@@ -3,6 +3,7 @@ import csv
 import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
+from html import escape
 from pathlib import Path
 from tempfile import TemporaryFile
 from shutil import copyfileobj
@@ -40,6 +41,29 @@ class Report:
         lines = [" | ".join(f"{s}: {counts[s]}" for s in COLORS)]
         lines.extend(f"[{f.severity}] {f.sheet}!{f.cell} — {f.message}" for f in self.findings)
         return "\n".join(lines)
+
+    def _repr_html_(self):
+        """Show a short preview when a notebook displays the report."""
+        total = len(self.findings)
+        if not total:
+            return "<p>No findings.</p>"
+        rows = []
+        for finding in self.findings[:20]:
+            color = COLORS[finding.severity]
+            rows.append(
+                "<tr>"
+                f'<td style="background-color: #{color}; color: #202020">{escape(finding.severity)}</td>'
+                f"<td>{escape(finding.sheet)}</td><td>{escape(finding.cell)}</td>"
+                f"<td>{escape(finding.message)}</td></tr>"
+            )
+        caption = "1 finding" if total == 1 else f"{total} findings"
+        if total > len(rows):
+            caption = f"Showing {len(rows)} of {caption}"
+        return (
+            f"<table><caption>{caption}</caption>"
+            "<thead><tr><th>Priority</th><th>Sheet</th><th>Cell</th><th>Finding</th></tr></thead>"
+            f"<tbody>{''.join(rows)}</tbody></table>"
+        )
 
     def save_review_copy(self, path):
         """Create a new .xlsx review workbook. Existing files are protected."""

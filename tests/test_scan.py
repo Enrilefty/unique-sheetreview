@@ -141,6 +141,37 @@ class ScanTests(unittest.TestCase):
         path.write_text("Units,Cost\n10,=A2*2\n15,30\n20,=A4*2\n", encoding="utf-8")
         self.assertEqual(scan(path).findings, [])
 
+    def test_notebook_table_escapes_text_and_keeps_print_output(self):
+        book = Workbook()
+        book.active.title = "Orders <West> & Co"
+        book.active.append(["Amount", "Name"])
+        book.active.append(["1.75", " Alex"])
+        path = self.folder / "orders.xlsx"
+        book.save(path)
+        report = scan(path, required=["<region>"])
+        table = report._repr_html_()
+        self.assertIn("Orders &lt;West&gt; &amp; Co", table)
+        self.assertIn("&lt;region&gt;", table)
+        self.assertNotIn("<region>", table)
+        for label, color in [("High", "FFC7CE"), ("Moderate", "FFEB9C"), ("Low", "DDEBF7")]:
+            self.assertIn(label, table)
+            self.assertIn(color, table)
+        self.assertEqual(str(report).splitlines()[0], "High: 1 | Moderate: 1 | Low: 1")
+        self.assertIn("[High] Orders <West> & Co!A1", str(report))
+
+    def test_notebook_table_limits_only_the_preview(self):
+        path = self.folder / "orders.csv"
+        path.write_text("ID\n" + "duplicate\n" * 25, encoding="utf-8")
+        report = scan(path, unique=["ID"])
+        table = report._repr_html_()
+        self.assertIn("20 of 25 findings", table)
+        self.assertIn(">A2<", table)
+        self.assertIn(">A21<", table)
+        self.assertNotIn(">A22<", table)
+        self.assertIn("Data!A26", str(report))
+        self.assertEqual(len(report.findings), 25)
+        self.assertIn("No findings", scan(path)._repr_html_())
+
     def test_xlsx(self):
         book = Workbook()
         ws = book.active
