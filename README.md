@@ -6,7 +6,7 @@
 
 If Colab still shows **Upload (1)** and **Review file**, you are looking at the older widget. Open the Colab badge above in a fresh tab and run the install cell before the upload cell. The fixed Colab notebook shows **Choose Files** and starts the review automatically.
 
-In Colab, run the install cell and then the upload cell. Click **Choose Files** and pick one CSV or XLSX. The upload cell waits for Colab to finish receiving the file, reviews it automatically, and downloads the annotated workbook. There is no separate **Review file** button in Colab. Run the upload cell again to review another file. If your browser blocks the download, use the printed workbook path to find and download it from Colab’s **Files** panel. Use the sample cell to try the scanner without uploading a file. Your input is processed in the connected Colab runtime.
+In Colab, run the install cell and then the upload cell. Click **Choose Files** and pick one CSV, XLSX or XLSM file. The upload cell waits for Colab to finish receiving the file, reviews it automatically, and downloads the annotated workbook. There is no separate **Review file** button in Colab. Run the upload cell again to review another file. If your browser blocks the download, use the printed workbook path to find and download it from Colab’s **Files** panel. Use the sample cell to try the scanner without uploading a file. Your input is processed in the connected Colab runtime.
 
 In JupyterLab or the desktop VS Code notebook editor, select a Python kernel and run the same notebook. Select a CSV or XLSX in the SheetReview widget, click **Review file**, then download the marked workbook. The Jupyter badge launches Binder, a public hosted service. For a local runtime, download [SheetReview.ipynb](https://raw.githubusercontent.com/uniqueopensource/unique-sheetreview/bf3832f723a7a3389bd642cfe7d8ecf5fcc22d03/SheetReview.ipynb).
 
@@ -81,7 +81,8 @@ Use `report.findings` to integrate with an upload form. Each finding has `severi
 
 ## Input and export behavior
 
-- Supports comma-delimited UTF-8 CSV (including BOM) and ordinary .xlsx workbooks with headers in row one. Files are processed locally in memory.
+- Supports comma-delimited UTF-8 CSV (including BOM), .xlsx and .xlsm workbooks with headers in row one. Files are processed locally in memory.
+- You can pass an .xlsm workbook to `scan` or upload it in Colab. SheetReview never runs macros. The .xlsx review copy omits them and adds a note to cell A1 on the first visible worksheet. Keep the original .xlsm file if you need the macros.
 - CSV identifiers keep their leading zeros. CSV values beginning with an equals sign remain literal text in the review workbook.
 - The review copy uses a new .xlsx path and retains cell values. Review copies of complex workbooks are subject to openpyxl's format support. Formulas are preserved and are not evaluated.
 - Review labels are based on the checks above. Business-specific rules, additional layouts, and large streaming inputs are outside this release.

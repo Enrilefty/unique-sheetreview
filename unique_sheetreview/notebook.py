@@ -7,7 +7,7 @@ from . import scan
 
 def _review_in_colab(files, review):
     """Use Colab's file bridge instead of the ipywidgets upload channel."""
-    print("Choose one CSV or XLSX file to review.")
+    print("Choose one CSV, XLSX or XLSM file to review.")
     with TemporaryDirectory(prefix="sheetreview-upload-") as upload_dir:
         uploaded = files.upload(target_dir=upload_dir)
         if not uploaded:
@@ -22,8 +22,8 @@ def _review_in_colab(files, review):
             source = Path(upload_dir) / source
         if source.resolve().parent != Path(upload_dir).resolve() or not source.is_file():
             raise ValueError("Colab did not save the selected file in the upload folder.")
-        if source.suffix.lower() not in {".csv", ".xlsx"}:
-            print("SheetReview supports CSV and XLSX files. Run this cell again to choose one.")
+        if source.suffix.lower() not in {".csv", ".xlsx", ".xlsm"}:
+            print("SheetReview supports CSV, XLSX and XLSM files. Run this cell again to choose one.")
             return None
         del uploaded  # The upload helper already saved the file in the runtime.
 

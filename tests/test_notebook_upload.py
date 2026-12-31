@@ -81,13 +81,14 @@ class NotebookUploadTests(unittest.TestCase):
         with io.BytesIO() as stream:
             workbook.save(stream)
             self.assert_reviewed("orders.XLSX", stream.getvalue(), sheet="Orders")
+            self.assert_reviewed("orders.XLSM", stream.getvalue(), sheet="Orders")
         workbook.close()
 
     def test_colab_explains_canceled_multiple_and_unsupported_selections(self):
         examples = [
             ({}, "No file uploaded"),
             ({"a.csv": b"a", "b.csv": b"b"}, "Select one file at a time"),
-            ({"a.xlsx.zip": b"a"}, "supports CSV and XLSX"),
+            ({"a.xlsx.zip": b"a"}, "supports CSV, XLSX and XLSM"),
         ]
         for files, message in examples:
             with self.subTest(files=list(files)):
