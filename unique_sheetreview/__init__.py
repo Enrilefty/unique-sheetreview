@@ -112,6 +112,9 @@ def scan(path, *, required=(), unique=(), sheet=None):
             findings.append(Finding(severity, ws.title, cell.coordinate, code, message))
 
         headers = next(ws.iter_rows(min_row=1, max_row=1))
+        # CSV fields, including explicit empty fields, are strings. Only the
+        # padding added by iter_rows for shorter records has a value of None.
+        csv_width = sum(c.value is not None for c in headers) if source.suffix.lower() == ".csv" else 0
         names = [str(c.value).strip().casefold() if c.value is not None else "" for c in headers]
         counts = Counter(names)
         for c, name in zip(headers, names):
@@ -127,6 +130,10 @@ def scan(path, *, required=(), unique=(), sheet=None):
             if all(c.value is None or c.value == "" for c in row):
                 flag(row[0], "Low", "blank_row", "Review this empty row before import.")
                 continue
+            if csv_width and row[csv_width - 1].value is None:
+                width = next(i for i, c in enumerate(row) if c.value is None)
+                flag(row[width], "High", "short_row",
+                     f"Expected {csv_width} values but found {width}. Check the CSV separators.")
             for c, name in zip(row, names):
                 value = c.value
                 if value is None or (isinstance(value, str) and not value.strip()):
