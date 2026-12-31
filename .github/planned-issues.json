@@ -1,0 +1,862 @@
+[
+  {
+    "title": "Report empty rows at the end of a sheet only once",
+    "labels": [
+      "help wanted",
+      "bug",
+      "python",
+      "data-quality",
+      "excel",
+      "csv"
+    ],
+    "body": "Excel often keeps formatting far below the last row with data. Each of those rows gives a finding. A sheet with one data row and cell colors down to row 1,000 returns 998 `blank_row` findings, and the useful ones are hard to find.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n\n**Done when**\n\n- [ ] Empty rows after the last row with data are ignored\n- [ ] Empty rows between data rows are still reported\n- [ ] The review copy has no comments on the ignored rows\n- [ ] A test uses a sheet with formatted empty rows\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Keep the rules in a file",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "rules",
+      "cli",
+      "python",
+      "data-quality"
+    ],
+    "body": "The rules have to be written in Python each time. A file next to the data could be shared with the team and used by every tool.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] A JSON or TOML file holds the rules for a table\n- [ ] A mistake in the file is explained with its place\n- [ ] Rules in Python still work\n- [ ] The README shows a complete example\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Read Excel files with macros",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "excel",
+      "python",
+      "data-quality",
+      "csv"
+    ],
+    "body": "Files that end in `.xlsm` are refused, although they hold the same kind of sheets.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] `.xlsm` files can be checked, and macros are never run\n- [ ] The review copy says that macros are left out, or keeps them in a file of the right type\n- [ ] The README describes it\n- [ ] A test covers it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Tell the user when a row has too few values",
+    "labels": [
+      "help wanted",
+      "bug",
+      "csv",
+      "python",
+      "data-quality",
+      "excel"
+    ],
+    "body": "A row with two values under three headers gives no finding at all. This often happens when a comma is missing, and all values after it are then in the wrong column.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] Such a row in a CSV file gets a finding\n- [ ] The message says how many values were expected\n- [ ] Excel files do not get this finding for normal empty cells\n- [ ] A test covers it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Find formulas that differ from their neighbors",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "excel",
+      "formulas",
+      "python",
+      "data-quality"
+    ],
+    "body": "In a column of formulas, one cell often holds a typed number. The total looks right today and is wrong next month.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] A fixed value between formulas is reported\n- [ ] A formula that points to another row than its neighbors is reported\n- [ ] Totals at the end are not\n- [ ] Tests cover each case\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Show the findings as a table in the notebook",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "jupyter",
+      "notebook",
+      "python",
+      "data-quality"
+    ],
+    "body": "In Jupyter, a report appears as plain text. Notebooks can show objects as a nice table.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `unique_sheetreview/notebook.py`\n- `README.md`\n\n**Done when**\n\n- [ ] A report at the end of a cell appears as a table with colors for the priority\n- [ ] Text from the file is escaped\n- [ ] Long reports show the first findings and the full number\n- [ ] `print(report)` stays the same\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Check values with a pattern",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "validation",
+      "rules",
+      "python",
+      "data-quality"
+    ],
+    "body": "Order numbers often look like `ORD-2026-0001`. There is no way to say so and to find the ones that look different.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] A pattern can be given for a column\n- [ ] The README shows examples for an order number and a postal code\n- [ ] A wrong pattern is explained before the scan starts\n- [ ] A slow pattern cannot stop the scan forever\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Find spaces around column names",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "bug",
+      "data-cleaning",
+      "python",
+      "data-quality"
+    ],
+    "body": "A header `ID ` with a space at the end gives no finding, although the same space in a normal cell does. Many programs then say that the column `ID` does not exist.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] Headers with spaces at the ends are reported\n- [ ] Rules still find the column, as today\n- [ ] The message shows where the space is\n- [ ] A test covers it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Support CSV files with semicolons or tabs",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "python",
+      "data-quality",
+      "excel",
+      "csv"
+    ],
+    "body": "Excel writes semicolons instead of commas in many countries, for example in Germany and France. Such a file is read as one single column. With `unique=\"ID\"` the only finding is `Add the expected column 'id'`, although the column exists.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n\n**Done when**\n\n- [ ] `scan(path, delimiter=\";\")` reads such a file\n- [ ] Without the option, semicolon and tab are recognized when the header makes it clear\n- [ ] A comma file with semicolons inside the text is still read as a comma file\n- [ ] Values stay unchanged in the review copy\n- [ ] Tests cover comma, semicolon and tab\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Find numbers that are far away from the rest",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "numbers",
+      "statistics",
+      "python",
+      "data-quality"
+    ],
+    "body": "A price of 19,900 between prices from 10 to 60 may be a missing decimal point.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] Unusual values can be reported with low priority\n- [ ] The method works for small tables and is described in simple words\n- [ ] It is off by default\n- [ ] Tests use fixed numbers\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Measure and improve large files",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "performance",
+      "python",
+      "data-quality",
+      "excel"
+    ],
+    "body": "Every cell becomes an object in memory, also for a CSV file. Nobody has measured how large a file may be.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] A script measures time and memory for 10,000, 100,000 and 500,000 rows\n- [ ] The results are in the README, with the computer that was used\n- [ ] The slowest part is improved, or an issue describes how\n- [ ] The findings stay the same\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Ignore case and spaces when looking for repeated values",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "duplicates",
+      "python",
+      "data-quality",
+      "excel"
+    ],
+    "body": "With `unique=\"Email\"`, the values `ann@example.com` and `Ann@Example.com ` count as different. For most people they are the same address.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] An option ignores upper and lower case and spaces at the ends\n- [ ] The exact comparison stays the default\n- [ ] The message shows that the values are only similar\n- [ ] Tests cover both ways\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Write the report as a web page",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "reporting",
+      "html",
+      "python",
+      "data-quality"
+    ],
+    "body": "Not everyone can open an Excel file on a phone. A single HTML file can be sent and read everywhere.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] One file shows the counts and a table of findings\n- [ ] It needs no internet connection\n- [ ] Text from the sheet is escaped\n- [ ] It is readable in light and dark mode and in print\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Show messages in other languages",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "i18n",
+      "python",
+      "data-quality",
+      "excel"
+    ],
+    "body": "The review copy is sent to people who supplied the data, and they may not read English. The messages are fixed in the code.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] The language of the messages can be chosen\n- [ ] The `code` of each finding stays the same\n- [ ] One second language is complete\n- [ ] A test notices a missing message\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Find dates that do not exist",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "bug",
+      "dates",
+      "python",
+      "data-quality"
+    ],
+    "body": "`31/02/2026` and `45/13/2026` look like dates, but there are no such days. They are not reported.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] These values get a finding with a clear message\n- [ ] 29 February is right only in a leap year\n- [ ] Dates that can be read in two ways keep their own finding\n- [ ] Tests cover each case\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Scan all files in a folder",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "cli",
+      "csv",
+      "excel",
+      "python",
+      "data-quality"
+    ],
+    "body": "A folder with 40 monthly files needs a small program written by the user.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `docker/scan.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] One call checks all matching files\n- [ ] A file that cannot be read does not stop the rest\n- [ ] The report shows the results for each file\n- [ ] Temporary files of Excel that start with `~$` are skipped\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Find amounts written with commas or currency signs",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "python",
+      "data-quality",
+      "excel",
+      "csv"
+    ],
+    "body": "In a column called `Amount`, the text `1250.00` is reported as a number stored as text. `1,250.00` and `$40` are not, although Excel cannot add them up either.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n\n**Done when**\n\n- [ ] `1,250.00`, `$40`, `40 EUR` and `(120.00)` get a `numeric_text` finding\n- [ ] `1.250,00` is reported as well, and the message says that the separators are not clear\n- [ ] Product codes such as `A-1250` are not reported\n- [ ] Values are never changed\n- [ ] Tests cover each form\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Find long numbers that Excel has damaged",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "excel",
+      "numbers",
+      "python",
+      "data-quality"
+    ],
+    "body": "Excel keeps only 15 digits. A bank or phone number becomes `1.23457E+15`, or its last digits turn into zeros. The original cannot be brought back, so it is important to notice it early.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] Values in this form are reported in columns with IDs or numbers\n- [ ] The message explains how to export the column again\n- [ ] Normal scientific values can be allowed\n- [ ] Tests cover CSV and Excel\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Describe all checks and their codes",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "documentation",
+      "no code",
+      "python",
+      "data-quality"
+    ],
+    "body": "Programs use the `code` of a finding, such as `ambiguous_date`, but the README does not list the codes.\n\n**Where to look**\n\n- `README.md`\n- `unique_sheetreview/__init__.py`\n\n**Done when**\n\n- [ ] A table has each code, its priority and what it means\n- [ ] Each one has a short example of a wrong and a right value\n- [ ] A test or a script notices a code that is missing in the table\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Find formulas that ended in an error",
+    "labels": [
+      "help wanted",
+      "bug",
+      "excel",
+      "formulas",
+      "python",
+      "data-quality"
+    ],
+    "body": "A cell with an error value is reported, but a formula such as `=A1/B1` that shows `#DIV/0!` is not, because only the formula is read and not its last result. The README promises stored error cells.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] A formula whose saved result is an error is reported\n- [ ] Formulas are still kept in the review copy\n- [ ] If a file has no saved results, nothing is guessed\n- [ ] A test uses a file saved by a spreadsheet program\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Limit the number of findings",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "performance",
+      "rules",
+      "python",
+      "data-quality"
+    ],
+    "body": "One wrong column in a large file gives 100,000 findings. The report is then useless and needs much memory.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] A limit for each check can be set\n- [ ] The report still shows the full number\n- [ ] The first cells are kept\n- [ ] Tests cover a file with many problems\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Keep the version in the Docker command up to date",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "bug",
+      "docker",
+      "python",
+      "data-quality"
+    ],
+    "body": "The README shows the image `0.1.0`, while the package has version `0.1.1`. After each release someone has to remember to change it.\n\n**Where to look**\n\n- `README.md`\n- `pyproject.toml`\n\n**Done when**\n\n- [ ] The README names a version that exists and is current\n- [ ] A check notices when the two versions differ\n- [ ] The command was tried with the sample file\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Check values against a list in another sheet",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "validation",
+      "excel",
+      "rules",
+      "python",
+      "data-quality"
+    ],
+    "body": "A workbook has a sheet `Customers` and a sheet `Orders`. An order with a customer who is not in the list is a mistake that nobody sees.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] A column can be compared with a column of another sheet\n- [ ] The message names the missing value\n- [ ] Numbers and text with the same digits are explained\n- [ ] Tests cover a found and a missing value\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Show how to use it in a web form",
+    "labels": [
+      "help wanted",
+      "documentation",
+      "api",
+      "fastapi",
+      "python",
+      "data-quality"
+    ],
+    "body": "The README says that `report.findings` can be used in an upload form, but there is no example.\n\n**Where to look**\n\n- `README.md`\n\n**Done when**\n\n- [ ] A small app with FastAPI or Flask takes a file and shows the findings\n- [ ] It limits the size of the file\n- [ ] It works with the steps in its README\n- [ ] It says what to change before real use\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Name the first cell when a value is repeated",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "python",
+      "data-quality",
+      "excel"
+    ],
+    "body": "Every duplicate gets the same text: `This value repeats in a column declared unique.` In a sheet with thousands of rows, the reader has to search for the other cell.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n\n**Done when**\n\n- [ ] The message names the first cell with the value, for example `Same value as A2`\n- [ ] The first cell names the next one, or says how many repeats there are\n- [ ] The value itself is not in the message, because it can be private\n- [ ] The codes and priorities do not change\n- [ ] A test checks the text\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Mention hidden rows, columns and sheets",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "excel",
+      "python",
+      "data-quality"
+    ],
+    "body": "Hidden rows are part of an import, but the person who sent the file may have forgotten them.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] Hidden rows, columns and sheets that hold data are reported with low priority\n- [ ] One finding covers a whole block\n- [ ] Rows hidden by a filter are explained\n- [ ] Tests use a workbook with each kind\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Set the rules in the notebook without code",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "jupyter",
+      "notebook",
+      "ux",
+      "python",
+      "data-quality"
+    ],
+    "body": "In the notebook, required and unique columns can be set only by changing Python code. Most people who open it do not write code.\n\n**Where to look**\n\n- `unique_sheetreview/notebook.py`\n- `SheetReview.ipynb`\n- `tests/test_notebook_upload.py`\n\n**Done when**\n\n- [ ] After choosing a file, the columns can be ticked\n- [ ] It works in Jupyter, and Colab gets a similar step\n- [ ] Without a choice, the general checks run\n- [ ] Tests cover the choice\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Check that numbers are inside a range",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "validation",
+      "numbers",
+      "rules",
+      "python",
+      "data-quality"
+    ],
+    "body": "An age of 230 or a quantity of -5 is accepted without a word.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] A lowest and a highest value can be given for a column\n- [ ] Text that is not a number is reported in another way\n- [ ] The message shows the value and the limit\n- [ ] Tests cover numbers in CSV and Excel\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Say that a file is empty",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "bug",
+      "error-messages",
+      "python",
+      "data-quality"
+    ],
+    "body": "Scanning an empty file gives one finding at `A1`: `Give this column a name.` This does not help anyone.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] An empty file or sheet gets a message that says so\n- [ ] It is only one finding for each sheet\n- [ ] Rules about missing columns do not add more\n- [ ] Tests cover CSV and Excel\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Give clear errors for encoding and sheet names",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "bug",
+      "python",
+      "data-quality",
+      "excel"
+    ],
+    "body": "A CSV file saved by Excel in the Windows encoding stops with a long `UnicodeDecodeError`. A wrong sheet name stops with `KeyError: 'Worksheet Nope does not exist.'` Many users of this tool are not Python developers.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n\n**Done when**\n\n- [ ] A file that is not UTF-8 raises a `ValueError` that says how to save it as `CSV UTF-8` in Excel\n- [ ] A wrong sheet name raises a `ValueError` that lists the sheets in the file\n- [ ] The original error is kept as the cause\n- [ ] Tests cover both cases\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Report numbers and text mixed in one column",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "data-cleaning",
+      "numbers",
+      "python",
+      "data-quality"
+    ],
+    "body": "In a column with 500 numbers, three cells hold `n/a` or `about 20`. A sum in Excel ignores them silently.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] The few cells that differ from the rest are reported\n- [ ] A column that is really mixed gets one finding at most\n- [ ] The limit is explained in the README\n- [ ] Tests cover both cases\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Explain why a workbook cannot be opened",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "bug",
+      "excel",
+      "error-messages",
+      "python",
+      "data-quality"
+    ],
+    "body": "A workbook with a password, or an old `.xls` file that was only renamed to `.xlsx`, ends with `File is not a zip file`.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] The message says that the file may be protected, damaged or in an old format\n- [ ] It says what the user can do\n- [ ] The original error is kept as the cause\n- [ ] Tests cover a renamed file\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Find rows that appear twice",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "duplicates",
+      "python",
+      "data-quality",
+      "excel"
+    ],
+    "body": "Two rows with exactly the same values give no finding. Often an export was pasted twice.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] Rows that are the same as an earlier row are reported, with the number of that row\n- [ ] Empty rows do not count\n- [ ] The check can be turned off\n- [ ] A sheet with 100,000 rows stays fast\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Explain the colors in the review copy",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "excel",
+      "accessibility",
+      "python",
+      "data-quality"
+    ],
+    "body": "Red, yellow and blue cells have a meaning, but the person who gets the file does not know it. Some people cannot tell the colors apart.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] The meaning is written in the file\n- [ ] The priority can be seen without colors\n- [ ] Existing content of the sheets is not moved\n- [ ] A test covers it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Compare two scans of the same file",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "reporting",
+      "api",
+      "python",
+      "data-quality"
+    ],
+    "body": "A supplier sends a corrected file. It would help to see what was fixed and what is new.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] Two reports can be compared\n- [ ] The result lists fixed, remaining and new findings\n- [ ] It is explained what happens when rows were added or moved\n- [ ] Tests cover each group\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Find dates in the future or far in the past",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "dates",
+      "validation",
+      "python",
+      "data-quality"
+    ],
+    "body": "A birthday in 2087 or an order from 1900 is nearly always a mistake.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] A first and a last date can be given for a column\n- [ ] `today` can be used as a limit\n- [ ] Real Excel dates and text such as `2026-05-04` both work\n- [ ] Tests use a fixed day\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Check files before each commit with pre-commit",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "ci",
+      "git",
+      "python",
+      "data-quality"
+    ],
+    "body": "Many teams use pre-commit to check files before they are saved in Git. SheetReview could be one line in its settings.\n\n**Where to look**\n\n- `README.md`\n- `pyproject.toml`\n- `docker/scan.py`\n\n**Done when**\n\n- [ ] The repository holds the file that pre-commit needs\n- [ ] Only CSV and Excel files are checked\n- [ ] The exit code follows the priority of the findings\n- [ ] The README has a short example\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Export the findings as CSV and JSON",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "python",
+      "data-quality",
+      "excel"
+    ],
+    "body": "Findings can be printed or written into a workbook. To load them into another tool, such as an issue tracker or a dashboard, every user writes the same small loop.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n\n**Done when**\n\n- [ ] `report.to_json()` returns the findings and the counts as text\n- [ ] `report.save_findings(\"findings.csv\")` writes one row for each finding\n- [ ] An existing file is not replaced, as with the review copy\n- [ ] Text that starts with `=`, `+`, `-` or `@` cannot run as a formula when the CSV is opened\n- [ ] Tests read both formats\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Find words that mean empty",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "data-cleaning",
+      "python",
+      "data-quality"
+    ],
+    "body": "People write `-`, `N/A`, `null`, `none` or `???` into cells they cannot fill. For the `required` rule, these cells count as filled.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] Such values are reported in required columns\n- [ ] The list of words can be changed\n- [ ] A real value such as the name `Null` can be allowed\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Add type information for editors",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "typing",
+      "python",
+      "data-quality"
+    ],
+    "body": "The package has no type information for its main function. An editor cannot tell that `required` takes a text or a list.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `pyproject.toml`\n\n**Done when**\n\n- [ ] `scan`, `Report` and `launch_review` have types\n- [ ] The package holds the file `py.typed`\n- [ ] A type checker runs on a small example\n- [ ] The behavior does not change\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Choose which columns hold amounts",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "numbers",
+      "i18n",
+      "python",
+      "data-quality"
+    ],
+    "body": "Numbers stored as text are found only if the header has an English word such as `price` or `total`. A column called `Preis` or `Monto` is never checked.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] The user can name the columns that hold numbers\n- [ ] The English words still work without any setting\n- [ ] The README has an example in another language\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Turn single checks off or change their priority",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "rules",
+      "python",
+      "data-quality",
+      "excel"
+    ],
+    "body": "For some teams, spaces at the end do not matter, and for others an unclear date is serious. The priorities are fixed.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] Checks can be left out by their `code`\n- [ ] The priority of a check can be changed\n- [ ] An unknown code is refused with a list of the right ones\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Publish the package for conda",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "conda",
+      "packaging",
+      "python",
+      "data-quality"
+    ],
+    "body": "Many people who work with data use conda and not pip.\n\n**Where to look**\n\n- `pyproject.toml`\n- `README.md`\n\n**Done when**\n\n- [ ] A recipe for conda-forge is prepared, with the right packages it depends on\n- [ ] The license is included\n- [ ] A short test runs after the installation\n- [ ] The README shows the command after it is accepted\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Require two columns together to be unique",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "duplicates",
+      "rules",
+      "python",
+      "data-quality"
+    ],
+    "body": "In an order list, the order number may repeat, but the pair of order number and product must not.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] Several columns can be declared unique together\n- [ ] The existing form for one column still works\n- [ ] The message names the columns\n- [ ] Rows where one of them is empty are handled as described in the README\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Check an upload without saving it first",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "api",
+      "web",
+      "python",
+      "data-quality"
+    ],
+    "body": "A web app receives a file as bytes. `scan` accepts only a path, so the app has to write a temporary file and delete it again.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] An open file or bytes can be passed, together with the file name\n- [ ] Nothing is written to the disk\n- [ ] The original object is not closed\n- [ ] Tests cover CSV and Excel\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Test every supported Python version",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "testing",
+      "python",
+      "data-quality",
+      "excel"
+    ],
+    "body": "The package says that it works with Python 3.10 and newer. The tests run on six systems, but only with Python 3.12. A mistake that appears in 3.10 or in the newest version is found only by users.\n\n**Where to look**\n\n- `.github/workflows/platforms.yml`\n- `pyproject.toml`\n\n**Done when**\n\n- [ ] The tests run with 3.10 and with the newest version, at least on Linux\n- [ ] The number of jobs stays small\n- [ ] The versions in `pyproject.toml` match what is tested\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Find columns with several currencies",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "numbers",
+      "validation",
+      "python",
+      "data-quality"
+    ],
+    "body": "A column with `€40`, `$40` and `40` cannot be added up, and nobody knows the currency of the last one.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] A column with more than one currency gets one finding\n- [ ] Amounts without a sign are mentioned\n- [ ] Signs and three-letter codes are known\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Explain how to add a check",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "documentation",
+      "onboarding",
+      "python",
+      "data-quality"
+    ],
+    "body": "There is no `CONTRIBUTING.md`. The code is small, so this project is a good place for a first contribution, but nobody explains where to start.\n\n**Where to look**\n\n- `README.md`\n- `unique_sheetreview/__init__.py`\n\n**Done when**\n\n- [ ] It has the steps to install and test the project\n- [ ] It follows one existing check from the rule to the test\n- [ ] It says when a finding is High, Moderate or Low\n- [ ] It explains how to try the notebook\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Check that a column holds only allowed values",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "validation",
+      "rules",
+      "python",
+      "data-quality"
+    ],
+    "body": "A column `Status` should have `open`, `paid` or `cancelled`. A spelling mistake such as `payed` breaks reports later.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] Allowed values can be given for a column\n- [ ] Other values are reported, with the closest allowed one if there is one\n- [ ] Empty cells are a matter for the `required` rule\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Tell how many rows were checked",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "reporting",
+      "python",
+      "data-quality"
+    ],
+    "body": "`High: 0 | Moderate: 0 | Low: 0` can mean a perfect file, or a file without any data.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] The report has the number of sheets, rows and columns that were checked\n- [ ] A table with headers but no data is mentioned\n- [ ] The numbers can be read from Python\n- [ ] Tests cover an empty and a normal file\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Merged cells are reported as missing values",
+    "labels": [
+      "help wanted",
+      "bug",
+      "python",
+      "data-quality",
+      "excel",
+      "csv"
+    ],
+    "body": "In a table where `North` covers `A2:A3`, the second row gets `Enter the required value.` when the column is required. For a person reading the sheet, the value is there.\n\nThe empty cell can still be a problem for an import, so a different finding may be better than none.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n\n**Done when**\n\n- [ ] A cell inside a merged area with a value is not reported as `required`\n- [ ] A `merged_cells` finding with `Low` priority explains that the area should be split before an import\n- [ ] It appears once for each merged area\n- [ ] The README lists the new check\n- [ ] Tests cover a merged column and a merged header\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Use different rules for each sheet",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "rules",
+      "excel",
+      "python",
+      "data-quality"
+    ],
+    "body": "`required=\"OrderID\"` is used for every sheet of a workbook. A sheet with notes then gets a finding for the missing column.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] Rules can be given for one sheet\n- [ ] Sheets can be left out\n- [ ] Without this setting, everything works as today\n- [ ] Tests use a workbook with two different sheets\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Read files from LibreOffice",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "libreoffice",
+      "python",
+      "data-quality",
+      "excel"
+    ],
+    "body": "LibreOffice saves tables as `.ods`. Users have to save them again as Excel.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `pyproject.toml`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] `.ods` files can be checked\n- [ ] The review copy can be an `.xlsx` file\n- [ ] The needed package is optional\n- [ ] Dates, numbers and empty cells are read correctly\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Say clearly when a row has more values than the header",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "bug",
+      "csv",
+      "error-messages",
+      "python",
+      "data-quality"
+    ],
+    "body": "If a row has three values and there are two headers, the finding is `Give this column a name.` at `C1`. The real problem is usually an extra comma in that row.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] The finding points to the row with the extra value\n- [ ] The message explains the likely reason\n- [ ] A sheet that really has an unnamed column is still reported as before\n- [ ] Tests cover both cases\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Add a summary to the review copy",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "excel",
+      "reporting",
+      "python",
+      "data-quality"
+    ],
+    "body": "The review copy marks cells, but to know if there is anything to fix, the reader has to look through every sheet.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] A first sheet lists the counts and all findings\n- [ ] Each finding links to its cell\n- [ ] The name of the sheet does not clash with an existing one\n- [ ] Tests read the list and one link\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Make a cleaned copy with safe changes",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "data-cleaning",
+      "excel",
+      "python",
+      "data-quality"
+    ],
+    "body": "Spaces at the ends and empty rows are found, but the user has to remove them by hand.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] A new file is written in which only safe changes are made\n- [ ] Every change is listed\n- [ ] Unclear dates and repeated values are never changed\n- [ ] The original file stays as it is\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Find email addresses that cannot be right",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "validation",
+      "email",
+      "python",
+      "data-quality"
+    ],
+    "body": "`ann@example` or `ann.example.com` in a customer list means a lost customer.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] Columns with an email address can be checked\n- [ ] The check is simple and does not refuse unusual but correct addresses\n- [ ] Nothing is sent over the network\n- [ ] Tests cover good and bad examples\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Check spreadsheets in GitHub Actions",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "github-actions",
+      "ci",
+      "python",
+      "data-quality"
+    ],
+    "body": "Projects keep CSV files in their repository, for example with translations or prices. A mistake is noticed only after the merge.\n\n**Where to look**\n\n- `README.md`\n- `docker/scan.py`\n\n**Done when**\n\n- [ ] An action checks the files that changed in a pull request\n- [ ] The findings appear in the summary of the run\n- [ ] The priority that fails the run can be chosen\n- [ ] The README has an example, with versions that are pinned\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Add a command line tool",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "python",
+      "data-quality",
+      "excel",
+      "csv"
+    ],
+    "body": "The package can be used only from Python or a notebook. The Docker image already has a small command line in `docker/scan.py`, but it is not part of the package and has no tests.\n\n**Where to look**\n\n- `pyproject.toml`\n- `unique_sheetreview/__init__.py`\n- `docker/scan.py`\n\n**Done when**\n\n- [ ] `sheetreview orders.csv --required OrderID --unique OrderID --output review.xlsx` works after `pip install`\n- [ ] `--sheet` and `--help` are available\n- [ ] The exit code tells whether there are `High` findings, and errors have another code\n- [ ] The container uses this command\n- [ ] Tests and the README cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Find different spellings of the same word",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "data-cleaning",
+      "duplicates",
+      "python",
+      "data-quality"
+    ],
+    "body": "`India`, `india` and `INDIA ` in one column become three groups in a report.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] Values that differ only in case or spaces are listed together\n- [ ] The message proposes the most frequent spelling\n- [ ] Columns with many different values, such as names, are skipped\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Show progress for large files",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "ux",
+      "cli",
+      "python",
+      "data-quality"
+    ],
+    "body": "A large workbook takes a while, and nothing shows that the program still works.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `docker/scan.py`\n- `README.md`\n\n**Done when**\n\n- [ ] A function can be passed that is called with the progress\n- [ ] The command line shows it only in a terminal\n- [ ] Small files are not slower\n- [ ] A test covers it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Find invisible characters inside text",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "data-cleaning",
+      "unicode",
+      "python",
+      "data-quality"
+    ],
+    "body": "Text copied from a website can hold a zero-width space or a non-breaking space. `ab` with a zero-width space looks the same as `ab`, but a search or a lookup does not find it. Nothing is reported today.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] Common invisible characters are reported\n- [ ] The message names the character\n- [ ] Joiners that are needed in Hindi, Arabic and emoji are not reported\n- [ ] Tests cover each kind\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Write the report as Markdown",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "reporting",
+      "python",
+      "data-quality"
+    ],
+    "body": "A Markdown table can be pasted into a GitHub issue or a chat. The printed report is one long line for each finding.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] `report` can return a Markdown table\n- [ ] Signs such as `|` in names do not break the table\n- [ ] Long reports can be shortened, with the number of findings that were left out\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Explain how to check a Google Sheet",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "documentation",
+      "no code",
+      "python",
+      "data-quality"
+    ],
+    "body": "Many teams work in Google Sheets. The tool can check them, but only after an export, and there are small traps with dates and leading zeros.\n\n**Where to look**\n\n- `README.md`\n\n**Done when**\n\n- [ ] The steps for an export as Excel and as CSV are described\n- [ ] It says which one to prefer and why\n- [ ] It was tried with a sheet that has dates, IDs and amounts\n- [ ] It says that the file stays on the own computer when the tool is run there\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Report different date formats in one column",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "dates",
+      "data-cleaning",
+      "python",
+      "data-quality"
+    ],
+    "body": "One column may hold `2026-05-04`, `4 May 2026` and `05/04/2026`. Each one looks fine alone, but an import reads only one form.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] A column with more than one form gets one finding, not one for each cell\n- [ ] The message shows an example of each form\n- [ ] Columns with one form are not reported\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Check a pandas table directly",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "pandas",
+      "api",
+      "python",
+      "data-quality"
+    ],
+    "body": "People who already have a table in pandas must save it as a file to check it.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `pyproject.toml`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] `scan` accepts a pandas DataFrame\n- [ ] pandas is not needed to install the package\n- [ ] Missing values in pandas count as empty\n- [ ] Tests cover numbers, dates and text\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Find unclear dates with dashes, dots or two-digit years",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "python",
+      "data-quality",
+      "excel",
+      "csv"
+    ],
+    "body": "Only dates like `04/05/2026` are checked. `04-05-2026`, `04.05.2026` and `4/5/26` can be read in two ways too, and they pass without a finding.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n\n**Done when**\n\n- [ ] These three forms get an `ambiguous_date` finding\n- [ ] `2026-05-04` and `25.12.2026` do not\n- [ ] Version numbers such as `1.2.3` do not\n- [ ] Tests cover each form\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Warn about cells that could run as a formula",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "security",
+      "csv",
+      "python",
+      "data-quality"
+    ],
+    "body": "A name such as `=HYPERLINK(...)` in a CSV file runs as a formula when someone opens the file in Excel. Files from a public form can hold such text.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] Text that starts with `=`, `+`, `-` or `@` is reported in CSV files\n- [ ] Normal negative numbers and phone numbers are not\n- [ ] The review copy still holds the text and never a formula\n- [ ] Tests cover it\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Add a sample file with every problem",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "documentation",
+      "examples",
+      "python",
+      "data-quality"
+    ],
+    "body": "The sample file is small and shows only a few checks. A larger one would help people to see what the tool can do.\n\n**Where to look**\n\n- `examples/orders.csv`\n- `README.md`\n\n**Done when**\n\n- [ ] An Excel file shows each check at least once\n- [ ] All names and numbers are made up\n- [ ] The README lists the findings that are expected\n- [ ] A test makes sure that the list stays right\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Start at a header that is not in the first row",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "excel",
+      "csv",
+      "python",
+      "data-quality"
+    ],
+    "body": "Many reports start with a title and a date, and the table begins in row 4. All checks then read the title as the header.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] The row of the header can be given\n- [ ] Rows above it are not checked\n- [ ] Cell addresses in the findings stay correct\n- [ ] Tests cover CSV and Excel\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  },
+  {
+    "title": "Add the column name to each finding",
+    "labels": [
+      "help wanted",
+      "good first issue",
+      "enhancement",
+      "reporting",
+      "python",
+      "data-quality"
+    ],
+    "body": "A finding says `Data!C17`. A program that shows it to a user would like to say `Price, row 17`, and has to open the file again to find the name.\n\n**Where to look**\n\n- `unique_sheetreview/__init__.py`\n- `README.md`\n- `tests/test_scan.py`\n\n**Done when**\n\n- [ ] `Finding` has the row and the name of the column\n- [ ] Findings about the header work too\n- [ ] The printed report shows the name\n- [ ] Code that uses the existing fields still works\n\nWant to work on this? Comment `/take` and the bot assigns it to you."
+  }
+]
