@@ -218,6 +218,11 @@ def scan(path, *, required=(), unique=(), patterns=None, sheet=None):
                 flag(c, "High", "empty_header", "Give this column a name.")
             elif counts[name] > 1:
                 flag(c, "High", "duplicate_header", "Give each column a distinct name.")
+            if name and isinstance(c.value, str) and c.data_type != "f" and c.value != c.value.strip():
+                leading = c.value != c.value.lstrip()
+                trailing = c.value != c.value.rstrip()
+                where = "leading and trailing" if leading and trailing else "leading" if leading else "trailing"
+                flag(c, "Low", "header_whitespace", f"Trim {where} whitespace from this column name.")
         for missing in sorted((required | unique | set(patterns)) - set(names)):
             flag(headers[0], "High", "missing_column", f"Add the expected column '{missing}'.")
         seen = defaultdict(dict)

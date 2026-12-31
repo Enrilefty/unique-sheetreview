@@ -80,6 +80,35 @@ class ScanTests(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             report.save_review_copy(out)
 
+    def test_header_whitespace_keeps_rules_matching_normalized_names(self):
+        rows = [[" ID", "Name ", "\tCode ", "Clean", "   "],
+                ["A", "", "BAD", "ok", ""], ["A", "Pat", "OK", "ok", ""]]
+        for suffix in ("csv", "xlsx"):
+            with self.subTest(suffix=suffix):
+                path = self.folder / f"headers.{suffix}"
+                if suffix == "csv":
+                    path.write_text("\n".join(",".join(row) for row in rows) + "\n", encoding="utf-8")
+                else:
+                    book = Workbook()
+                    for row in rows:
+                        book.active.append(row)
+                    book.save(path)
+                original = path.read_bytes()
+                report = scan(path, required=["name"], unique=["ID"], patterns={"code": "OK"})
+                spaces = [f for f in report.findings if f.code == "header_whitespace"]
+                self.assertEqual([(f.cell, f.severity) for f in spaces],
+                                 [("A1", "Low"), ("B1", "Low"), ("C1", "Low")])
+                for finding, where in zip(spaces, ("leading", "trailing", "leading and trailing")):
+                    self.assertIn(where, finding.message)
+                self.assertCountEqual([(f.cell, f.code) for f in report.findings if f not in spaces],
+                                      [("E1", "empty_header"), ("B2", "required"),
+                                       ("C2", "pattern_mismatch"), ("A2", "unique"), ("A3", "unique")])
+                output = report.save_review_copy(self.folder / f"review-{suffix}.xlsx")
+                reviewed = load_workbook(output).active
+                self.assertEqual([reviewed[f.cell].value for f in spaces], rows[0][:3])
+                self.assertTrue(all(f.message in reviewed[f.cell].comment.text for f in spaces))
+                self.assertEqual(path.read_bytes(), original)
+
     def test_csv_short_record(self):
         path = self.folder / "short.csv"
         path.write_text('ID,Name,City\n1,"Lee, Pat"\n2,Ann,\n3,,Paris\n4,Sam,Rome,extra\n')
