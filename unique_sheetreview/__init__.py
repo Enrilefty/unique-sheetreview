@@ -10,6 +10,8 @@ from shutil import copyfileobj
 from openpyxl import Workbook, load_workbook
 from openpyxl.comments import Comment
 from openpyxl.cell.cell import MergedCell
+from openpyxl.formula.tokenizer import TokenizerError
+from openpyxl.formula.translate import Translator, TranslatorError
 from openpyxl.styles import PatternFill
 
 COLORS = {"High": "FFC7CE", "Moderate": "FFEB9C", "Low": "DDEBF7"}
@@ -103,6 +105,34 @@ def _open(path):
     return book
 
 
+def _translated_formula(cell, destination):
+    if cell.data_type != "f" or not isinstance(cell.value, str):
+        return None
+    try:
+        return Translator(cell.value, origin=cell.coordinate).translate_formula(destination)
+    except (TokenizerError, TranslatorError, ValueError, IndexError):
+        # Some Excel syntax (such as spill references) cannot be translated.
+        return None
+
+
+def _check_formula(ws, below, flag):
+    # Compare both neighbors as if copied into the middle cell. Leave the
+    # first and last records (often totals) and empty cells to other checks.
+    cell = ws.cell(below.row - 1, below.column)
+    if cell.value is None or (isinstance(cell.value, str) and not cell.value.strip()):
+        return
+    above = ws.cell(below.row - 2, below.column)
+    expected = _translated_formula(above, cell.coordinate)
+    if expected is None or expected != _translated_formula(below, cell.coordinate):
+        return
+    if cell.data_type == "f":
+        actual = _translated_formula(cell, cell.coordinate)
+        if actual is None or actual == expected:
+            return
+    flag(cell, "Moderate", "inconsistent_formula",
+         f"Check this cell against the formulas in {above.coordinate} and {below.coordinate}.")
+
+
 def _names(names):
     if isinstance(names, str):
         names = [names]
@@ -161,6 +191,8 @@ def scan(path, *, required=(), unique=(), sheet=None):
                             flag(previous, "High", "unique", msg)
                             repeated.add(previous.coordinate)
                         flag(c, "High", "unique", msg)
+                if c.data_type == "f" and row_no >= 4:
+                    _check_formula(ws, c, flag)
                 if c.data_type == "e":
                     flag(c, "High", "excel_error", "Resolve the Excel error before import.")
                 if not isinstance(value, str) or c.data_type == "f":

@@ -98,6 +98,49 @@ class ScanTests(unittest.TestCase):
         book.save(path)
         self.assertEqual(scan(path).findings, [])
 
+    def test_breaks_in_copied_formulas(self):
+        book = Workbook()
+        ws = book.active
+        ws.append(["Units", "Cost", "Tax", "Rate"])
+        ws.append([2, "=A2*10", "=B2*$D$2", 0.1])
+        ws.append([3, 30, "=B2*$D$2"])
+        ws.append([4, "=A4*10", "=B4*$D$2"])
+        path = self.folder / "copied.xlsx"
+        book.save(path)
+        report = scan(path)
+        self.assertEqual([(f.cell, f.code) for f in report.findings],
+                         [("B3", "inconsistent_formula"), ("C3", "inconsistent_formula")])
+        marked = load_workbook(report.save_review_copy(self.folder / "marked.xlsx")).active
+        self.assertEqual(marked["B3"].value, 30)
+        self.assertEqual(marked["C3"].value, "=B2*$D$2")
+        self.assertIn("C3", marked["C3"].comment.text)
+
+    def test_copied_formulas_and_trailing_totals(self):
+        book = Workbook()
+        ws = book.active
+        ws.append(["Units", "Cost", "Sum so far"])
+        for row in range(2, 6):
+            ws.append([10, f"=$A{row}*2", f"=SUM(B$2:B{row})"])
+        ws.append(["Total", "=SUM(B2:B5)", 80])
+        path = self.folder / "totals.xlsx"
+        book.save(path)
+        self.assertEqual(scan(path).findings, [])
+
+    def test_only_compare_matching_excel_neighbors(self):
+        book = Workbook()
+        ws = book.active
+        ws.append(["Units", "Different rules", "Gap", "Spill"])
+        ws.append([10, "=A2*2", "=A2", "=A2#"])
+        ws.append([15, 45, None, 15])
+        ws.append([20, "=A4*4", "=A4", "=A4#"])
+        path = self.folder / "boundaries.xlsx"
+        book.save(path)
+        self.assertEqual(scan(path).findings, [])
+
+        path = self.folder / "literal.csv"
+        path.write_text("Units,Cost\n10,=A2*2\n15,30\n20,=A4*2\n", encoding="utf-8")
+        self.assertEqual(scan(path).findings, [])
+
     def test_xlsx(self):
         book = Workbook()
         ws = book.active
