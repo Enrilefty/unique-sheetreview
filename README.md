@@ -74,8 +74,22 @@ The sample produces **3 High, 1 Moderate, and 1 Low** findings.
 | Priority | What the scanner checks |
 | --- | --- |
 | High | Missing or duplicate headers, CSV records with fewer fields than the header, absent rule columns, empty required values, repeated values in declared unique columns, stored Excel error cells |
-| Moderate | Ambiguous slash dates, numeric text in Excel amount, price, cost, quantity, total, revenue, or balance columns, breaks in copied Excel formulas |
+| Moderate | Values that do not match a declared column pattern, ambiguous slash dates, numeric text in Excel amount, price, cost, quantity, total, revenue, or balance columns, breaks in copied Excel formulas |
 | Low | Blank rows before or between records and surrounding whitespace in text values |
+
+To check that values in a column follow a format, pass a regular expression per column with `patterns`. The whole value must match:
+
+```python
+report = scan(
+    "orders.xlsx",
+    patterns={
+        "OrderID": r"ORD-\d{4}-\d{4}",   # ORD-2026-0001
+        "Postcode": r"\d{5}",              # 11001
+    },
+)
+```
+
+Values that do not match get a `pattern_mismatch` finding; blank values are skipped (add a `required` rule if blanks should also be reported). Patterns are compiled before the scan starts, so an invalid pattern raises `ValueError` naming the column instead of failing halfway through. Patterns with nested quantifiers such as `(a+)+`, which can make matching hang on a value that nearly matches, are rejected the same way.
 
 Use `report.findings` to integrate with an upload form. Each finding has `severity`, `sheet`, `cell`, `code`, and `message`. Use `scan(path, sheet="Orders")` to restrict an Excel scan to one worksheet. By default the scanner runs on all worksheets, applying the same rules to each. Header rule names ignore case and surrounding spaces. Unique checks compare typed values exactly and skip blanks. Add a required rule when blanks should also be reported.
 
