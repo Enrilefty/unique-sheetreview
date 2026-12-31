@@ -43,6 +43,26 @@ class ScanTests(unittest.TestCase):
         self.assertIn("D1", ws["C1"].comment.text)
         self.assertIsNone(load_workbook(path).active["A2"].comment)
 
+    def test_trailing_formatting_does_not_add_blank_row_comments(self):
+        book = Workbook()
+        ws = book.active
+        ws.append(["ID", "Total"])
+        ws.append(["A", 10])
+        ws["B5"] = 0
+        for i in range(6, 1001):
+            ws.cell(i, 2).number_format = "0.00"
+        path = self.folder / "formatted.xlsx"
+        book.save(path)
+
+        report = scan(path)
+        blanks = [f.cell for f in report.findings if f.code == "blank_row"]
+        self.assertEqual(blanks, ["A3", "A4"])
+        review = load_workbook(report.save_review_copy(self.folder / "review.xlsx")).active
+        self.assertIsNotNone(review["A3"].comment)
+        self.assertIsNone(review["A6"].comment)
+        self.assertIsNone(review["A1000"].comment)
+        self.assertEqual(review["B1000"].number_format, "0.00")
+
     def test_clean(self):
         path = self.folder / "clean.csv"
         path.write_text("ID,Total\n001,42\n")
