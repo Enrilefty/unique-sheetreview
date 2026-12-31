@@ -2,6 +2,7 @@ import tempfile
 import unittest
 from io import BytesIO
 from pathlib import Path
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from openpyxl import Workbook, load_workbook
@@ -194,8 +195,14 @@ class ScanTests(unittest.TestCase):
         missing = self.folder / "does-not-exist.csv"
         with self.assertRaisesRegex(ValueError, "Invalid pattern for column 'OrderID'"):
             scan(missing, patterns={"OrderID": "(["})
-        with self.assertRaisesRegex(ValueError, "nested quantifier"):
-            scan(missing, patterns={"OrderID": "(a+)+$"})
+
+    def test_slow_pattern_stops_the_scan_with_an_explanation(self):
+        path = self.folder / "slow.csv"
+        path.write_text("ID\n" + "a" * 60 + "!\n")
+        with patch("unique_sheetreview.PATTERN_SECONDS", 0.2):
+            for pattern in [r"(a|a)+", r"(a{1,30}){1,30}"]:
+                with self.subTest(pattern=pattern), self.assertRaisesRegex(ValueError, "column 'id' takes too long"):
+                    scan(path, patterns={"ID": pattern})
 
     def test_pattern_for_missing_column(self):
         path = self.folder / "clean.csv"
