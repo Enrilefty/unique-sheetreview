@@ -89,7 +89,7 @@ report = scan(
 )
 ```
 
-Values that do not match get a `pattern_mismatch` finding; blank values are skipped (add a `required` rule if blanks should also be reported). Patterns are compiled before the scan starts, so an invalid pattern raises `ValueError` naming the column instead of failing halfway through. Patterns with nested quantifiers such as `(a+)+`, which can make matching hang on a value that nearly matches, are rejected the same way.
+Values that do not match get a `pattern_mismatch` finding; blank values are skipped (add a `required` rule if blanks should also be reported). Patterns are compiled before the scan starts, so an invalid pattern raises `ValueError` naming the column instead of failing halfway through. Matching has a time limit of 5 seconds in total for all values of one column, so a slow pattern such as `(a+)+` stops the scan with a `ValueError` naming the column instead of hanging.
 
 Use `report.findings` to integrate with an upload form. Each finding has `severity`, `sheet`, `cell`, `code`, and `message`. Use `scan(path, sheet="Orders")` to restrict an Excel scan to one worksheet. By default the scanner runs on all worksheets, applying the same rules to each. Header rule names ignore case and surrounding spaces. Unique checks compare typed values exactly and skip blanks. Add a required rule when blanks should also be reported.
 
