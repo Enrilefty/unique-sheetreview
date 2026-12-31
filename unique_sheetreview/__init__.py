@@ -7,6 +7,7 @@ from html import escape
 from pathlib import Path
 from tempfile import TemporaryFile
 from shutil import copyfileobj
+from time import perf_counter
 
 from openpyxl import Workbook, load_workbook
 from openpyxl.comments import Comment
@@ -14,6 +15,7 @@ from openpyxl.cell.cell import MergedCell
 from openpyxl.formula.tokenizer import TokenizerError
 from openpyxl.formula.translate import Translator, TranslatorError
 from openpyxl.styles import PatternFill
+import regex
 
 COLORS = {"High": "FFC7CE", "Moderate": "FFEB9C", "Low": "DDEBF7"}
 DATE = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})")
@@ -163,8 +165,40 @@ def _names(names):
     return {name.strip().casefold() for name in names}
 
 
-def scan(path, *, required=(), unique=(), sheet=None):
+PATTERN_SECONDS = 5  # for all values of one column
+
+
+def _matches(column, pattern, text, spent):
+    """Match one value. All values of a column share PATTERN_SECONDS."""
+    started = perf_counter()
+    try:
+        return pattern.fullmatch(text, timeout=max(PATTERN_SECONDS - spent[column], 0.001))
+    except TimeoutError:
+        raise ValueError(
+            f"The pattern for column '{column}' takes too long. "
+            "Avoid repeats inside repeats, such as (a+)+.") from None
+    finally:
+        spent[column] += perf_counter() - started
+
+
+def _compile_patterns(patterns):
+    """Compile column patterns up front, so a bad one fails before scanning."""
+    compiled = {}
+    for name, pattern in (patterns or {}).items():
+        column = str(name).strip().casefold()
+        if not isinstance(pattern, str) or not pattern:
+            raise ValueError(f"Pattern for column '{name}' must be a non-empty string.")
+        try:
+            compiled[column] = regex.compile(pattern)
+        except regex.error as error:
+            raise ValueError(f"Invalid pattern for column '{name}': {error}.") from error
+    return compiled
+
+
+def scan(path, *, required=(), unique=(), patterns=None, sheet=None):
     """Inspect row-one headers and subsequent records, optionally on one sheet."""
+    patterns = _compile_patterns(patterns)
+    spent = Counter()
     source = Path(path)
     book = _open(source)
     required, unique = _names(required), _names(unique)
@@ -184,7 +218,7 @@ def scan(path, *, required=(), unique=(), sheet=None):
                 flag(c, "High", "empty_header", "Give this column a name.")
             elif counts[name] > 1:
                 flag(c, "High", "duplicate_header", "Give each column a distinct name.")
-        for missing in sorted((required | unique) - set(names)):
+        for missing in sorted((required | unique | set(patterns)) - set(names)):
             flag(headers[0], "High", "missing_column", f"Add the expected column '{missing}'.")
         seen = defaultdict(dict)
         repeated = set()
@@ -219,6 +253,12 @@ def scan(path, *, required=(), unique=(), sheet=None):
                     _check_formula(ws, c, flag)
                 if c.data_type == "e":
                     flag(c, "High", "excel_error", "Resolve the Excel error before import.")
+                if name in patterns and c.data_type != "f" and isinstance(value, (str, int, float)) \
+                        and not isinstance(value, bool):
+                    if not _matches(name, patterns[name], str(value).strip(), spent):
+                        flag(c, "Moderate", "pattern_mismatch",
+                             f"Value does not match the expected pattern "
+                             f"'{patterns[name].pattern}' for this column.")
                 if not isinstance(value, str) or c.data_type == "f":
                     continue
                 clean = value.strip()

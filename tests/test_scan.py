@@ -2,6 +2,7 @@ import tempfile
 import unittest
 from io import BytesIO
 from pathlib import Path
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from openpyxl import Workbook, load_workbook
@@ -213,3 +214,29 @@ class ScanTests(unittest.TestCase):
         path = self.folder / "clean.csv"
         path.write_text("ID,Total\n001,42\n")
         self.assertEqual(scan(path).findings, [])
+
+    def test_column_patterns(self):
+        path = self.folder / "orders.csv"
+        path.write_text("OrderID,Postcode\nORD-2026-0001,11001\nORD/2,1100\n,12345\n")
+        report = scan(path, patterns={"orderid": r"ORD-\d{4}-\d{4}", "Postcode": r"\d{5}"})
+        mismatches = [(f.cell, f.code) for f in report.findings if f.code == "pattern_mismatch"]
+        self.assertEqual(mismatches, [("A3", "pattern_mismatch"), ("B3", "pattern_mismatch")])
+
+    def test_bad_pattern_fails_before_scan(self):
+        missing = self.folder / "does-not-exist.csv"
+        with self.assertRaisesRegex(ValueError, "Invalid pattern for column 'OrderID'"):
+            scan(missing, patterns={"OrderID": "(["})
+
+    def test_slow_pattern_stops_the_scan_with_an_explanation(self):
+        path = self.folder / "slow.csv"
+        path.write_text("ID\n" + "a" * 60 + "!\n")
+        with patch("unique_sheetreview.PATTERN_SECONDS", 0.2):
+            for pattern in [r"(a|a)+", r"(a{1,30}){1,30}"]:
+                with self.subTest(pattern=pattern), self.assertRaisesRegex(ValueError, "column 'id' takes too long"):
+                    scan(path, patterns={"ID": pattern})
+
+    def test_pattern_for_missing_column(self):
+        path = self.folder / "clean.csv"
+        path.write_text("ID\n001\n")
+        report = scan(path, patterns={"OrderID": r"ORD-\d+"})
+        self.assertEqual([f.code for f in report.findings], ["missing_column"])
