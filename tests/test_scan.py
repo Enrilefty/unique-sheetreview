@@ -1,8 +1,11 @@
 import tempfile
 import unittest
+from io import BytesIO
 from pathlib import Path
+from zipfile import ZipFile
 
 from openpyxl import Workbook, load_workbook
+from openpyxl.comments import Comment
 from unique_sheetreview import scan
 
 
@@ -11,6 +14,38 @@ class ScanTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.folder = Path(tmp.name)
+
+    def test_xlsm_review_excludes_macros_and_preserves_header_note(self):
+        book = Workbook()
+        book.active.append(["Amount"])
+        book.active.append(["12.50"])
+        book.active["A1"].comment = Comment("In euros", "Owner")
+        stream = BytesIO()
+        book.save(stream)
+        path = self.folder / "orders.XLSM"
+        with ZipFile(stream) as source, ZipFile(path, "w") as target:
+            for name in source.namelist():
+                data = source.read(name)
+                if name == "[Content_Types].xml":
+                    data = data.replace(b"openxmlformats-officedocument.spreadsheetml.sheet.main+xml",
+                                        b"ms-excel.sheet.macroEnabled.main+xml")
+                target.writestr(name, data)
+            target.writestr("xl/vbaProject.bin", b"inert test placeholder")
+
+        original = path.read_bytes()
+        report = scan(path)
+        self.assertEqual([f.code for f in report.findings], ["numeric_text"])
+        with self.assertRaises(ValueError):
+            report.save_review_copy(self.folder / "review.xlsm")
+        out = report.save_review_copy(self.folder / "review.xlsx")
+        with ZipFile(out) as review:
+            self.assertNotIn("xl/vbaProject.bin", review.namelist())
+            self.assertNotIn(b"macroEnabled", review.read("[Content_Types].xml"))
+        ws = load_workbook(out).active
+        self.assertIn("In euros", ws["A1"].comment.text)
+        self.assertIn("Macros were omitted", ws["A1"].comment.text)
+        self.assertEqual(ws["A2"].value, "12.50")
+        self.assertEqual(path.read_bytes(), original)
 
     def test_csv(self):
         path = self.folder / "data.csv"

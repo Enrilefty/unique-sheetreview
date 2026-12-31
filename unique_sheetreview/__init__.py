@@ -67,6 +67,13 @@ class Report:
             if cell.comment:
                 notes.insert(0, f"{cell.comment.author}: {cell.comment.text}")
             cell.comment = Comment("\n".join(notes), "SheetReview")
+        if self._source.suffix.lower() == ".xlsm":
+            first = next(ws for ws in book.worksheets if ws.sheet_state == "visible")
+            header = first["A1"]
+            notice = "Macros were omitted from this .xlsx review copy."
+            if header.comment:
+                notice = f"{header.comment.author}: {header.comment.text}\n{notice}"
+            header.comment = Comment(notice, "SheetReview")
         with TemporaryFile() as output:
             book.save(output)
             output.seek(0)
@@ -76,10 +83,10 @@ class Report:
 
 
 def _open(path):
-    if path.suffix.lower() == ".xlsx":
-        return load_workbook(path)
+    if path.suffix.lower() in {".xlsx", ".xlsm"}:
+        return load_workbook(path, keep_vba=False)
     if path.suffix.lower() != ".csv":
-        raise ValueError("Supported formats are .csv and .xlsx.")
+        raise ValueError("Supported formats are .csv, .xlsx and .xlsm.")
     book = Workbook()
     ws = book.active
     ws.title = "Data"
@@ -161,6 +168,6 @@ def scan(path, *, required=(), unique=(), sheet=None):
                     a, b = map(int, date.groups()[:2])
                     if a != b and 1 <= a <= 12 and 1 <= b <= 12:
                         flag(c, "Moderate", "ambiguous_date", "Confirm day/month order or use YYYY-MM-DD.")
-                if source.suffix.lower() == ".xlsx" and AMOUNT.search(name) and NUMBER.fullmatch(clean):
+                if source.suffix.lower() in {".xlsx", ".xlsm"} and AMOUNT.search(name) and NUMBER.fullmatch(clean):
                     flag(c, "Moderate", "numeric_text", "Review this numeric text and convert to a number if appropriate.")
     return Report(findings, book, source.resolve())
