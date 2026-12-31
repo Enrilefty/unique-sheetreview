@@ -73,7 +73,7 @@ The sample produces **3 High, 1 Moderate, and 1 Low** findings.
 
 | Priority | What the scanner checks |
 | --- | --- |
-| High | Missing or duplicate headers, absent rule columns, empty required values, repeated values in declared unique columns, stored Excel error cells |
+| High | Missing or duplicate headers, CSV records with fewer fields than the header, absent rule columns, empty required values, repeated values in declared unique columns, stored Excel error cells |
 | Moderate | Ambiguous slash dates, numeric text in Excel amount, price, cost, quantity, total, revenue, or balance columns |
 | Low | Blank rows before or between records and surrounding whitespace in text values |
 
