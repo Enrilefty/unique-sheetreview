@@ -126,10 +126,14 @@ def scan(path, *, required=(), unique=(), sheet=None):
             flag(headers[0], "High", "missing_column", f"Add the expected column '{missing}'.")
         seen = defaultdict(dict)
         repeated = set()
-        for row in ws.iter_rows(min_row=2):
+        last_record = 1
+        for row_no, row in enumerate(ws.iter_rows(min_row=2), 2):
             if all(c.value is None or c.value == "" for c in row):
-                flag(row[0], "Low", "blank_row", "Review this empty row before import.")
                 continue
+            # A gap is only inside the data once another record follows it.
+            for gap in range(last_record + 1, row_no):
+                flag(ws.cell(gap, 1), "Low", "blank_row", "Review this empty row before import.")
+            last_record = row_no
             if csv_width and row[csv_width - 1].value is None:
                 width = next(i for i, c in enumerate(row) if c.value is None)
                 flag(row[width], "High", "short_row",

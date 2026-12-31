@@ -75,7 +75,7 @@ The sample produces **3 High, 1 Moderate, and 1 Low** findings.
 | --- | --- |
 | High | Missing or duplicate headers, CSV records with fewer fields than the header, absent rule columns, empty required values, repeated values in declared unique columns, stored Excel error cells |
 | Moderate | Ambiguous slash dates, numeric text in Excel amount, price, cost, quantity, total, revenue, or balance columns |
-| Low | Blank rows and surrounding whitespace in text values |
+| Low | Blank rows before or between records and surrounding whitespace in text values |
 
 Use `report.findings` to integrate with an upload form. Each finding has `severity`, `sheet`, `cell`, `code`, and `message`. Use `scan(path, sheet="Orders")` to restrict an Excel scan to one worksheet. By default the scanner runs on all worksheets, applying the same rules to each. Header rule names ignore case and surrounding spaces. Unique checks compare typed values exactly and skip blanks. Add a required rule when blanks should also be reported.
 
