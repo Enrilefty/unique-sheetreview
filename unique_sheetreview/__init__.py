@@ -139,8 +139,73 @@ def _names(names):
     return {name.strip().casefold() for name in names}
 
 
-def scan(path, *, required=(), unique=(), sheet=None):
+def _unbounded_brace(text):
+    """True when text starts with a {n,} style quantifier with no upper bound."""
+    if not text.startswith("{"):
+        return False
+    end = text.find("}")
+    return end > 0 and text[1:end].rstrip().endswith(",")
+
+
+def _slow_pattern(pattern):
+    """True for nested unbounded quantifiers such as (a+)+, which can make
+    matching take exponential time on a value that nearly matches."""
+    stack = []  # one entry per open group: does it contain an unbounded quantifier?
+    i = 0
+    while i < len(pattern):
+        char = pattern[i]
+        if char == "\\":
+            i += 2
+            continue
+        if char == "[":
+            i += 1
+            if i < len(pattern) and pattern[i] == "^":
+                i += 1
+            if i < len(pattern) and pattern[i] == "]":
+                i += 1
+            while i < len(pattern) and pattern[i] != "]":
+                i += 2 if pattern[i] == "\\" else 1
+            i += 1
+            continue
+        if char == "(":
+            stack.append(False)
+        elif char == ")" and stack:
+            nested = stack.pop()
+            rest = pattern[i + 1:]
+            quantified = rest.startswith(("+", "*")) or _unbounded_brace(rest)
+            if nested and quantified:
+                return True
+            if stack and (nested or quantified):
+                stack[-1] = True
+        elif char in "+*" or (char == "?" and i and pattern[i - 1] != "(") \
+                or (char == "{" and _unbounded_brace(pattern[i:])):
+            if stack:
+                stack[-1] = True
+        i += 1
+    return False
+
+
+def _compile_patterns(patterns):
+    """Compile column patterns up front, so a bad one fails before scanning."""
+    compiled = {}
+    for name, pattern in (patterns or {}).items():
+        column = str(name).strip().casefold()
+        if not isinstance(pattern, str) or not pattern:
+            raise ValueError(f"Pattern for column '{name}' must be a non-empty string.")
+        if _slow_pattern(pattern):
+            raise ValueError(
+                f"Pattern for column '{name}' has a nested quantifier such as (a+)+, "
+                "which can make matching hang. Rewrite it without nesting quantifiers.")
+        try:
+            compiled[column] = re.compile(pattern)
+        except re.error as error:
+            raise ValueError(f"Invalid pattern for column '{name}': {error}.") from error
+    return compiled
+
+
+def scan(path, *, required=(), unique=(), patterns=None, sheet=None):
     """Inspect row-one headers and subsequent records, optionally on one sheet."""
+    patterns = _compile_patterns(patterns)
     source = Path(path)
     book = _open(source)
     required, unique = _names(required), _names(unique)
@@ -160,7 +225,7 @@ def scan(path, *, required=(), unique=(), sheet=None):
                 flag(c, "High", "empty_header", "Give this column a name.")
             elif counts[name] > 1:
                 flag(c, "High", "duplicate_header", "Give each column a distinct name.")
-        for missing in sorted((required | unique) - set(names)):
+        for missing in sorted((required | unique | set(patterns)) - set(names)):
             flag(headers[0], "High", "missing_column", f"Add the expected column '{missing}'.")
         seen = defaultdict(dict)
         repeated = set()
@@ -195,6 +260,12 @@ def scan(path, *, required=(), unique=(), sheet=None):
                     _check_formula(ws, c, flag)
                 if c.data_type == "e":
                     flag(c, "High", "excel_error", "Resolve the Excel error before import.")
+                if name in patterns and c.data_type != "f" and isinstance(value, (str, int)) \
+                        and not isinstance(value, bool):
+                    if not patterns[name].fullmatch(str(value).strip()):
+                        flag(c, "Moderate", "pattern_mismatch",
+                             f"Value does not match the expected pattern "
+                             f"'{patterns[name].pattern}' for this column.")
                 if not isinstance(value, str) or c.data_type == "f":
                     continue
                 clean = value.strip()
