@@ -5,6 +5,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from openpyxl import Workbook, load_workbook
+from openpyxl.chart import BarChart, Reference
 from openpyxl.comments import Comment
 from unique_sheetreview import scan
 
@@ -46,6 +47,23 @@ class ScanTests(unittest.TestCase):
         self.assertIn("Macros were omitted", ws["A1"].comment.text)
         self.assertEqual(ws["A2"].value, "12.50")
         self.assertEqual(path.read_bytes(), original)
+
+    def test_xlsm_review_with_only_a_chart_sheet_visible(self):
+        book = Workbook()
+        data = book.active
+        data.append(["Amount"])
+        data.append([12])
+        chart = BarChart()
+        chart.add_data(Reference(data, min_col=1, min_row=2, max_row=2))
+        book.create_chartsheet("Chart").add_chart(chart)
+        data.sheet_state = "hidden"
+        path = self.folder / "chart.xlsm"
+        book.save(path)
+
+        review = load_workbook(scan(path).save_review_copy(self.folder / "review.xlsx"))
+        self.assertEqual(review["Chart"].sheet_state, "visible")
+        self.assertEqual(review[data.title].sheet_state, "hidden")
+        self.assertIn("Macros were omitted", review[data.title]["A1"].comment.text)
 
     def test_csv(self):
         path = self.folder / "data.csv"

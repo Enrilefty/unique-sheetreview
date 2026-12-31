@@ -67,8 +67,9 @@ class Report:
             if cell.comment:
                 notes.insert(0, f"{cell.comment.author}: {cell.comment.text}")
             cell.comment = Comment("\n".join(notes), "SheetReview")
-        if self._source.suffix.lower() == ".xlsm":
-            first = next(ws for ws in book.worksheets if ws.sheet_state == "visible")
+        if self._source.suffix.lower() == ".xlsm" and book.worksheets:
+            # A chart sheet can be the only visible tab, but it has no cells.
+            first = next((ws for ws in book.worksheets if ws.sheet_state == "visible"), book.worksheets[0])
             header = first["A1"]
             notice = "Macros were omitted from this .xlsx review copy."
             if header.comment:
