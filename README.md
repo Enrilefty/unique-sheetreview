@@ -74,10 +74,12 @@ The sample produces **3 High, 1 Moderate, and 1 Low** findings.
 | Priority | What the scanner checks |
 | --- | --- |
 | High | Missing or duplicate headers, CSV records with fewer fields than the header, absent rule columns, empty required values, repeated values in declared unique columns, stored Excel error cells |
-| Moderate | Ambiguous slash dates, numeric text in Excel amount, price, cost, quantity, total, revenue, or balance columns |
+| Moderate | Ambiguous slash dates, numeric text in Excel amount, price, cost, quantity, total, revenue, or balance columns, breaks in copied Excel formulas |
 | Low | Blank rows before or between records and surrounding whitespace in text values |
 
 Use `report.findings` to integrate with an upload form. Each finding has `severity`, `sheet`, `cell`, `code`, and `message`. Use `scan(path, sheet="Orders")` to restrict an Excel scan to one worksheet. By default the scanner runs on all worksheets, applying the same rules to each. Header rule names ignore case and surrounding spaces. Unique checks compare typed values exactly and skip blanks. Add a required rule when blanks should also be reported.
+
+For example, if B2 contains `=A2*2` and B4 contains `=A4*2`, SheetReview expects `=A3*2` in B3. A fixed value or a different formula there gets an `inconsistent_formula` finding. Both neighboring formulas must agree when copied to that row. This skips blanks, trailing totals and formulas that openpyxl cannot translate. Review intentional exceptions before changing them.
 
 ## Input and export behavior
 
