@@ -3,8 +3,10 @@ import csv
 import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
+from decimal import Decimal, localcontext
 from html import escape
 from pathlib import Path
+from statistics import quantiles
 from tempfile import TemporaryFile
 from shutil import copyfileobj
 from time import perf_counter
@@ -170,6 +172,37 @@ def _check_formula(ws, below, flag):
          f"Check this cell against the formulas in {above.coordinate} and {below.coordinate}.")
 
 
+def _check_outliers(cells, flag):
+    numbers = []
+    for cell in cells:
+        value = cell.value
+        if type(value) in (int, float):
+            number = Decimal(str(value))
+        elif cell.data_type == "s" and isinstance(value, str) and NUMBER.fullmatch(value.strip()):
+            number = Decimal(value.strip())
+        else:
+            continue
+        if number.is_finite():
+            numbers.append((cell, number))
+    if len(numbers) < 5:
+        return
+
+    values = [value for _, value in numbers]
+    with localcontext() as context:
+        # Keep all input places, with room for quarter steps and the margins.
+        context.prec = max(v.adjusted() for v in values) - min(v.as_tuple().exponent for v in values) + 5
+        q1, _, q3 = quantiles(values, method="inclusive")
+        # When the middle half is constant, allow small changes around that value.
+        spread = q3 - q1 or abs(q1)
+        if not spread:
+            return
+        low, high = q1 - 3 * spread, q3 + 3 * spread
+    for cell, value in numbers:
+        if value < low or value > high:
+            flag(cell, "Low", "outlier",
+                 f"Check this value against the middle half of the column ({q1:g} to {q3:g}).")
+
+
 def _names(names):
     if isinstance(names, str):
         names = [names]
@@ -206,13 +239,13 @@ def _compile_patterns(patterns):
     return compiled
 
 
-def scan(path, *, required=(), unique=(), patterns=None, sheet=None, delimiter=None):
+def scan(path, *, required=(), unique=(), outliers=(), patterns=None, sheet=None, delimiter=None):
     """Inspect row-one headers and subsequent records, optionally on one sheet."""
     patterns = _compile_patterns(patterns)
     spent = Counter()
     source = Path(path)
     book = _open(source, delimiter)
-    required, unique = _names(required), _names(unique)
+    required, unique, outliers = _names(required), _names(unique), _names(outliers)
     findings = []
     for ws in ([book[sheet]] if sheet is not None else book.worksheets):
         def flag(cell, severity, code, message):
@@ -234,7 +267,7 @@ def scan(path, *, required=(), unique=(), patterns=None, sheet=None, delimiter=N
                 trailing = c.value != c.value.rstrip()
                 where = "leading and trailing" if leading and trailing else "leading" if leading else "trailing"
                 flag(c, "Low", "header_whitespace", f"Trim {where} whitespace from this column name.")
-        for missing in sorted((required | unique | set(patterns)) - set(names)):
+        for missing in sorted((required | unique | outliers | set(patterns)) - set(names)):
             flag(headers[0], "High", "missing_column", f"Add the expected column '{missing}'.")
         seen = defaultdict(dict)
         repeated = set()
@@ -287,4 +320,8 @@ def scan(path, *, required=(), unique=(), patterns=None, sheet=None, delimiter=N
                         flag(c, "Moderate", "ambiguous_date", "Confirm day/month order or use YYYY-MM-DD.")
                 if source.suffix.lower() in {".xlsx", ".xlsm"} and AMOUNT.search(name) and NUMBER.fullmatch(clean):
                     flag(c, "Moderate", "numeric_text", "Review this numeric text and convert to a number if appropriate.")
+        for column, name in enumerate(names, 1):
+            if name in outliers:
+                cells = (ws.cell(row, column) for row in range(2, last_record + 1))
+                _check_outliers(cells, flag)
     return Report(findings, book, source.resolve())
