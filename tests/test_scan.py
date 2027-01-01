@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from decimal import localcontext
 from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
@@ -263,6 +264,44 @@ class ScanTests(unittest.TestCase):
         path = self.folder / "clean.csv"
         path.write_text("ID,Total\n001,42\n")
         self.assertEqual(scan(path).findings, [])
+
+    def test_outliers_are_opt_in_and_column_specific(self):
+        path = self.folder / "prices.csv"
+        path.write_text("ID,Price\n1,10\n2,20\n3,30\n4,40\n19900,19900\n", encoding="utf-8")
+        self.assertEqual(scan(path).findings, [])
+        report = scan(path, outliers=" price ")
+        self.assertEqual([(f.cell, f.code, f.severity) for f in report.findings],
+                         [("B6", "outlier", "Low")])
+        self.assertIn("20 to 40", report.findings[0].message)
+
+    def test_outliers_need_five_numbers_per_sheet(self):
+        book = Workbook()
+        for sheet, values in [(book.active, [10, 20, 30, 19900, None, True, "=2", "00123", "N/A"]),
+                              (book.create_sheet("Returns"), [10, 20, "-199.50", 30, 40])]:
+            sheet.append(["Value"])
+            for value in values:
+                sheet.append([value])
+        path = self.folder / "values.xlsx"
+        book.save(path)
+        report = scan(path, outliers=["Value"])
+        self.assertEqual([(f.sheet, f.cell) for f in report.findings if f.code == "outlier"],
+                         [("Returns", "A4")])
+
+    def test_outliers_with_repeated_values_and_exact_boundary(self):
+        path = self.folder / "prices.csv"
+        path.write_text("Price,Cost\n10,0.01\n10,0.01\n10,0.03\n10,0.05\n10,0.17\n"
+                        "11,\n19900,\n10,\n10,\n", encoding="utf-8")
+        report = scan(path, outliers=["Price", "Cost"])
+        self.assertEqual([(f.cell, f.code) for f in report.findings], [("A8", "outlier")])
+
+    def test_outliers_are_independent_of_decimal_precision(self):
+        path = self.folder / "prices.csv"
+        path.write_text("Price\n10001\n10002\n10003\n10004\n19999\n", encoding="utf-8")
+        with localcontext() as context:
+            context.prec = 4
+            report = scan(path, outliers="Price")
+            self.assertEqual(context.prec, 4)
+        self.assertEqual([(f.cell, f.code) for f in report.findings], [("A6", "outlier")])
 
     def test_column_patterns(self):
         path = self.folder / "orders.csv"

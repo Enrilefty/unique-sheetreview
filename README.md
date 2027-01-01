@@ -92,7 +92,11 @@ Use `print(report)` for the full text or `report.findings` for every finding. Th
 | --- | --- |
 | High | Missing or duplicate headers, CSV records with fewer fields than the header, absent rule columns, empty required values, repeated values in declared unique columns, stored Excel error cells |
 | Moderate | Values that do not match a declared column pattern, ambiguous slash dates, numeric text in Excel amount, price, cost, quantity, total, revenue, or balance columns, breaks in copied Excel formulas |
-| Low | Blank rows before or between records and surrounding whitespace in text values |
+| Low | Blank rows before or between records, surrounding whitespace in text values, unusual numbers in selected columns |
+
+Use `scan("orders.csv", outliers=["Price"])` to look for unusual numbers. This check is off by default. Choose measurements such as prices or quantities and leave out identifiers. Each column on each sheet needs at least five numbers. Excel numbers and plain numeric text such as `12.50` count. Blanks, formulas, and codes such as `00123` are skipped.
+
+For prices `10, 20, 30, 40, 19900`, the middle half runs from 20 to 40. SheetReview flags a value more than three times that width beyond either end, so only 19900 gets a Low `outlier` finding. If both ends are the same, it uses the size of that number as the width and skips the check if both are zero.
 
 To check that values in a column follow a format, pass a regular expression per column with `patterns`. The whole value must match:
 
