@@ -38,6 +38,10 @@ print(report)
 report.save_review_copy("orders_review.xlsx")
 ```
 
+For CSV files, `scan` checks the first header line for a comma, semicolon or tab.
+If the header is ambiguous, it defaults to a comma. To choose the separator
+yourself, use `scan("orders.csv", delimiter=";")` or `delimiter="\t"`.
+
 ## Run with Docker
 
 No Python needed. From the folder with your CSV or XLSX file:
@@ -110,7 +114,7 @@ For example, if B2 contains `=A2*2` and B4 contains `=A4*2`, SheetReview expects
 
 ## Input and export behavior
 
-- Supports comma-delimited UTF-8 CSV (including BOM), .xlsx and .xlsm workbooks with headers in row one. Files are processed locally in memory.
+- Supports UTF-8 CSV (including BOM), .xlsx and .xlsm workbooks with headers in row one. Files are processed locally in memory.
 - You can pass an .xlsm workbook to `scan` or upload it in Colab. SheetReview never runs macros. The .xlsx review copy omits them and adds a note to cell A1 on the first visible worksheet. Keep the original .xlsm file if you need the macros.
 - CSV identifiers keep their leading zeros. CSV values beginning with an equals sign remain literal text in the review workbook.
 - The review copy uses a new .xlsx path and retains cell values. Review copies of complex workbooks are subject to openpyxl's format support. Formulas are preserved and are not evaluated.

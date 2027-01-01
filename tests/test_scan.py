@@ -66,6 +66,26 @@ class ScanTests(unittest.TestCase):
         self.assertEqual(review[data.title].sheet_state, "hidden")
         self.assertIn("Macros were omitted", review[data.title]["A1"].comment.text)
 
+    def test_csv_delimiters_preserve_values(self):
+        for i, (sep, options) in enumerate([
+            (",", {}), (";", {}), ("\t", {}), (";", {"delimiter": ";"}),
+            ("|", {"delimiter": "|"}),
+        ]):
+            with self.subTest(separator=sep, options=options):
+                path = self.folder / "orders.csv"
+                path.write_text(f'ID{sep}"Note, detail"\n001{sep}"=a;b"\n', encoding="utf-8-sig")
+                report = scan(path, unique="ID", **options)
+                self.assertEqual(report.findings, [])
+                copy = report.save_review_copy(self.folder / f"review{i}.xlsx")
+                self.assertEqual(list(load_workbook(copy).active.values),
+                                 [("ID", "Note, detail"), ("001", "=a;b")])
+
+    def test_single_csv_header_ignores_separators_in_data(self):
+        path = self.folder / "notes.csv"
+        path.write_text("Note\na;b\n", encoding="utf-8")
+        copy = scan(path).save_review_copy(self.folder / "notes.xlsx")
+        self.assertEqual(list(load_workbook(copy).active.values), [("Note",), ("a;b",)])
+
     def test_csv(self):
         path = self.folder / "data.csv"
         path.write_text("ID,Date,Name\n001,04/05/2026, Pat\n001,2026-01-01,=literal\n,,Ann\n")
