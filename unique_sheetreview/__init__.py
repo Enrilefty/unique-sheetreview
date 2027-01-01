@@ -111,7 +111,15 @@ class Report:
         return target
 
 
-def _open(path):
+def _csv_delimiter(header):
+    # Only consider the header. Punctuation in subsequent values is data.
+    # Paired quotes inside a quoted cell do not change the quote state.
+    outside = "".join(header.split('"')[::2])
+    candidates = [sep for sep in (",", ";", "\t") if sep in outside]
+    return candidates[0] if len(candidates) == 1 else ","
+
+
+def _open(path, delimiter):
     if path.suffix.lower() in {".xlsx", ".xlsm"}:
         return load_workbook(path, keep_vba=False)
     if path.suffix.lower() != ".csv":
@@ -120,7 +128,10 @@ def _open(path):
     ws = book.active
     ws.title = "Data"
     with path.open(encoding="utf-8-sig", newline="") as stream:
-        for row_no, row in enumerate(csv.reader(stream, strict=True), 1):
+        if delimiter is None:
+            delimiter = _csv_delimiter(stream.readline())
+            stream.seek(0)
+        for row_no, row in enumerate(csv.reader(stream, delimiter=delimiter, strict=True), 1):
             if len(row) > 16384 or row_no > 1048576:
                 raise ValueError("CSV exceeds Excel worksheet limits.")
             for col, value in enumerate(row, 1):
@@ -195,12 +206,12 @@ def _compile_patterns(patterns):
     return compiled
 
 
-def scan(path, *, required=(), unique=(), patterns=None, sheet=None):
+def scan(path, *, required=(), unique=(), patterns=None, sheet=None, delimiter=None):
     """Inspect row-one headers and subsequent records, optionally on one sheet."""
     patterns = _compile_patterns(patterns)
     spent = Counter()
     source = Path(path)
-    book = _open(source)
+    book = _open(source, delimiter)
     required, unique = _names(required), _names(unique)
     findings = []
     for ws in ([book[sheet]] if sheet is not None else book.worksheets):
